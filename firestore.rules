@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper to check if user is signed in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper to check if resource belongs to owner
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Rules for users collection
+    match /users/{userId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Rules for complaints collection
+    match /complaints/{complaintId} {
+      allow read: if true; // Publicly viewable
+      allow create, update: if isSignedIn();
+      allow delete: if false; // Prevention of accidental deletes
+    }
+
+    // Rules for comments collection
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create, update: if isSignedIn();
+      allow delete: if false;
+    }
+
+    // Rules for rewards collection
+    match /rewards/{rewardId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    // Rules for notifications collection
+    match /notifications/{notificationId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Rules for verificationProofs collection
+    match /verificationProofs/{proofId} {
+      allow read: if true;
+      allow create, update: if isSignedIn();
+      allow delete: if false;
+    }
+
+    // Rules for redeemedVouchers collection
+    match /redeemedVouchers/{voucherId} {
+      allow read, write: if isSignedIn();
+    }
+  }
+}
